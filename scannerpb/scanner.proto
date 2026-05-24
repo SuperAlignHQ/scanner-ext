@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package scannerext.v1;
+
+option go_package = "github.com/superalignhq/scanner-ext/scannerpb;scannerpb";
+
+// Scanner is the contract a custom scanner extension exposes to the host
+// process. The host spawns the extension binary, points it at a unix socket
+// via the SURFACE_EXT_SOCKET env var, and dials the socket to call these
+// RPCs once per scan cycle.
+service Scanner {
+  // Metadata returns the extension's identity. The host calls this once at
+  // startup and caches the result; it must not change across calls.
+  rpc Metadata(MetadataRequest) returns (MetadataResponse);
+
+  // Scan streams discovered assets back to the host. End of stream marks the
+  // end of one scan; cancellation propagates via the RPC context.
+  rpc Scan(ScanRequest) returns (stream AIAsset);
+}
+
+message MetadataRequest {}
+
+message MetadataResponse {
+  string name = 1;
+  string category = 2;
+}
+
+message ScanRequest {}
+
+// AIAsset is the v1 minimal asset shape the host accepts from an extension.
+// The host's classify/link/dedup/score pipeline runs on these after receipt,
+// so extensions set only what's intrinsic to discovery.
+message AIAsset {
+  // Human-readable name. Required.
+  string name = 1;
+
+  // Stable identifier used for cross-scan deduplication. Extensions must
+  // pick a prefix unique to themselves (e.g. "ext:<slug>:...") to avoid
+  // collisions with built-in scanners and other extensions.
+  string stable_id = 2;
+
+  // Logical category of the asset (extension-defined).
+  string category = 3;
+
+  // Free-form metadata copied verbatim into the host asset's metadata map.
+  map<string, string> metadata = 4;
+}

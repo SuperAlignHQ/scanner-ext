@@ -1,0 +1,14 @@
+version: v2
+modules:
+  - path: .
+    excludes:
+      - examples
+      - sdk
+breaking:
+  use:
+    - FILE
+lint:
+  use:
+    - DEFAULT
+  except:
+    - PACKAGE_DIRECTORY_MATCH

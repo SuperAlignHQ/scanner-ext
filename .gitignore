@@ -1,0 +1,15 @@
+# Build artifacts
+examples/*/hello
+examples/*/scan
+examples/*/*.bin
+bin/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Go
+*.test
+*.out

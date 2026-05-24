@@ -1,0 +1,7 @@
+{
+  "name": "hello",
+  "type": "scanner",
+  "path": "./hello",
+  "args": [],
+  "env": {}
+}
